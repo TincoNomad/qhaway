@@ -1,0 +1,7 @@
+# rustfmt is the official Rust formatter. `cargo fmt` reads this file from the
+# crate directory or any parent, so this root file covers src-tauri as well.
+#
+# max_width = 100 keeps lines readable on a laptop without forcing the
+# extreme wrapping that the default 100/120 split sometimes produces.
+# Note: we do not set `error_on_line_overflow`; that option is nightly-only.
+max_width = 100
