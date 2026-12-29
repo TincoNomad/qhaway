@@ -382,3 +382,112 @@ fn parse_tools_response(response: &Value) -> Result<Vec<Tool>, McpError> {
     serde_json::from_value(tools)
         .map_err(|error| McpError::Protocol(format!("could not read the tools list: {error}")))
 }
+
+// ── Tests ────────────────────────────────────────────────────────────────────
+//
+// These tests cover the parts that do not need a network: URL validation,
+// endpoint resolution and response parsing. The SSE parser has its own tests
+// in `sse.rs`. The one test that talks to a real server is marked `#[ignore]`
+// so CI stays offline; run it by hand with:
+//
+//   QHAWAY_LIVE_MCP_URL=https://your-server/mcp/sse \
+//     cargo test live_list_tools -- --ignored --nocapture
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// `validate_sse_url` accepts only absolute http(s) URLs. This is the
+    /// trust boundary: the URL comes from a text field in the UI.
+    #[test]
+    fn url_validation_rejects_other_schemes_and_garbage() {
+        assert!(validate_sse_url("https://example.com/mcp/sse").is_ok());
+        assert!(validate_sse_url("http://localhost:8080/mcp/sse").is_ok());
+        assert!(matches!(
+            validate_sse_url("file:///etc/passwd"),
+            Err(McpError::InvalidUrl(_))
+        ));
+        assert!(matches!(
+            validate_sse_url("not a url"),
+            Err(McpError::InvalidUrl(_))
+        ));
+    }
+
+    /// A relative endpoint path is joined onto the SSE URL's origin, which
+    /// is how every real MCP server answers.
+    #[test]
+    fn endpoint_is_resolved_against_the_sse_url() {
+        let base = Url::parse("https://example.com/mcp/sse").unwrap();
+        let resolved = resolve_endpoint(&base, "/mcp/message?session_id=abc").unwrap();
+        assert_eq!(
+            resolved.as_str(),
+            "https://example.com/mcp/message?session_id=abc"
+        );
+    }
+
+    /// `parse_tools_response` reads a successful answer, tolerates unknown
+    /// fields and keeps only the three fields the UI needs.
+    #[test]
+    fn tools_response_is_parsed_into_tools() {
+        let response = json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+                "tools": [{
+                    "name": "get_ventas",
+                    "description": "List sales",
+                    "inputSchema": { "type": "object" },
+                    "annotations": { "readOnlyHint": true }
+                }]
+            }
+        });
+        let tools = parse_tools_response(&response).unwrap();
+        assert_eq!(
+            tools,
+            vec![Tool {
+                name: "get_ventas".to_string(),
+                description: Some("List sales".to_string()),
+                input_schema: Some(json!({ "type": "object" })),
+            }]
+        );
+    }
+
+    /// A JSON-RPC error object and a response without `result.tools` both
+    /// become protocol errors with a readable message.
+    #[test]
+    fn tools_response_errors_are_reported() {
+        let rpc_error = json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": { "code": -32601, "message": "Method not found" }
+        });
+        assert!(matches!(
+            parse_tools_response(&rpc_error),
+            Err(McpError::Protocol(message)) if message.contains("Method not found")
+        ));
+
+        let missing_tools = json!({ "jsonrpc": "2.0", "id": 2, "result": {} });
+        assert!(matches!(
+            parse_tools_response(&missing_tools),
+            Err(McpError::Protocol(_))
+        ));
+    }
+
+    /// End-to-end check against a real MCP server. Ignored by default because
+    /// it needs the network and the server may be asleep on a free tier.
+    #[tokio::test]
+    #[ignore = "hits a real MCP server; set QHAWAY_LIVE_MCP_URL to run it"]
+    async fn live_list_tools() {
+        let url = std::env::var("QHAWAY_LIVE_MCP_URL")
+            .expect("set QHAWAY_LIVE_MCP_URL to a real MCP SSE endpoint");
+        let tools = list_tools(&url).await.expect("list_tools should succeed");
+        assert!(
+            !tools.is_empty(),
+            "the server should expose at least one tool"
+        );
+        for tool in &tools {
+            println!("{} — {:?}", tool.name, tool.description);
+        }
+    }
+}
