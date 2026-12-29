@@ -1,116 +1,341 @@
-.logo.vite:hover {
-  filter: drop-shadow(0 0 2em #747bff);
-}
+/*
+ * # Qhaway — styles
+ *
+ * One stylesheet for one screen. The palette is Wiracocha Labs' warm dark
+ * set: the page is a deep brown, cards sit on top in a slightly lighter
+ * brown, and the accent is gold. Body text on these backgrounds stays above
+ * WCAG AA contrast, and every interactive element has a visible focus ring.
+ */
 
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafb);
-}
+/* Design tokens: every color and radius is named once here. */
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
+  --bg: #1b1310;
+  --surface: #2e1e1a;
+  --surface-raised: #3a2620;
+  --border: #5b4136;
+  --text: #f4ebdf;
+  --text-muted: #cdb9a9;
+  --gold: #d4af37;
+  --accent: #f27d42;
+  --action: #a9442b;
+  --action-hover: #c25133;
+  --error-bg: #4a1d18;
+  --error-border: #e0705d;
 
-  color: #0f0f0f;
-  background-color: #f6f6f6;
+  /* System fonts: no web font download, the app works offline. */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background-color: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
 }
 
-.container {
+* {
+  box-sizing: border-box;
+}
+
+/* The page itself: warm dark background with a soft gold glow at the top. */
+body {
   margin: 0;
-  padding-top: 10vh;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 50% -160px, rgba(212, 175, 55, 0.16), transparent 70%), var(--bg);
+}
+
+/* Main column: readable width, centered, breathing room at the bottom. */
+.screen {
+  width: min(100% - 48px, 760px);
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.header {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.title {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.subtitle {
+  margin: 12px 0 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* ── Connection form ────────────────────────────────────────────────────── */
+
+.connect-form {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Input and button share one row and wrap on narrow windows. */
+.field-row {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
-}
-
-.logo.tauri:hover {
-  filter: drop-shadow(0 0 2em #24c8db);
-}
-
-.row {
-  display: flex;
-  justify-content: center;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
-}
-
-h1 {
-  text-align: center;
-}
-
-input,
-button {
+.url-input {
+  flex: 1 1 320px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
 }
 
-button {
+.url-input::placeholder {
+  color: #9b8577;
+}
+
+.url-input:disabled {
+  opacity: 0.7;
+}
+
+.connect-button {
+  flex: 0 0 auto;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--action);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-button:hover {
-  border-color: #396cd8;
-}
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
+.connect-button:hover:not(:disabled) {
+  background: var(--action-hover);
 }
 
-input,
-button {
-  outline: none;
+.connect-button:disabled {
+  cursor: progress;
+  opacity: 0.75;
 }
 
-#greet-input {
-  margin-right: 5px;
+.hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
+/* ── Focus: one visible ring for every interactive element ──────────────── */
 
-  a:hover {
-    color: #24c8db;
-  }
+.url-input:focus-visible,
+.connect-button:focus-visible,
+.tool-schema summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
+/* ── Status line ────────────────────────────────────────────────────────── */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Small rotating ring shown while the command is running. */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
-  button:active {
-    background-color: #0f0f0f69;
+}
+
+/* Users who ask for less motion get a static ring instead of a spinner. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
   }
+}
+
+/* ── Error banner ───────────────────────────────────────────────────────── */
+
+.error-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--error-border);
+  border-radius: 10px;
+  background: var(--error-bg);
+}
+
+.error-title {
+  font-size: 14px;
+  color: #ffd7cf;
+}
+
+.error-message {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #ffd7cf;
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────── */
+
+.empty-state {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+/* ── Tool cards ─────────────────────────────────────────────────────────── */
+
+.tools {
+  margin-top: 24px;
+}
+
+.tools-heading {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-card {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+}
+
+.tool-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tool-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tool-badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tool-description {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Native disclosure widget: collapsed by default, expands to a JSON block. */
+.tool-schema {
+  margin-top: 10px;
+}
+
+.tool-schema summary {
+  width: fit-content;
+  font-size: 13px;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.tool-schema pre {
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+
+.footer {
+  margin-top: 32px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
