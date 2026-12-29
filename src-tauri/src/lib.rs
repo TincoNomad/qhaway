@@ -1,3 +1,6 @@
+// The SSE parser is protocol-agnostic and tested on its own.
+pub mod sse;
+
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[tauri::command]
 fn greet(name: &str) -> String {
