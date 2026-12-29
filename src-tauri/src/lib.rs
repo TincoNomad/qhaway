@@ -1,3 +1,5 @@
+// The MCP client lives in its own module so it stays free of Tauri types.
+pub mod mcp_client;
 // The SSE parser is protocol-agnostic and tested on its own.
 pub mod sse;
 

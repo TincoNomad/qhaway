@@ -21,6 +21,17 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# HTTP client for talking to MCP servers. We only need JSON POSTs and a
+# streaming response; rustls avoids depending on the system OpenSSL.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json"] }
+# StreamExt::next() to read the SSE response chunk by chunk.
+futures-util = "0.3"
+# Timeouts and the channel that connects the SSE reader with the protocol loop.
+tokio = { version = "1", features = ["sync", "time", "rt"] }
+
+[dev-dependencies]
+# Async test runtime for the live test.
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
